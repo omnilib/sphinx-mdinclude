@@ -98,6 +98,14 @@ class TestInlineMarkdown(RendererTestBase):
         out = self.conv(src)
         self.assertEqual(out.replace("\n", ""), "``a``")
 
+    def test_inline_code_with_special_characters(self) -> None:
+        src = '`std::vector<int>&` and `"&lt;"`'
+        self.assertEqual(self.conv(src).strip(), '``std::vector<int>&`` and ``"&lt;"``')
+
+    def test_inline_code_html_fallback(self) -> None:
+        out = self.conv("```a``<b>&```")
+        self.assertIn("a&#96;&#96;&lt;b&gt;&amp;", out)
+
     def test_inline_code_with_backticks(self) -> None:
         src = "```a``a```"
         out = self.conv(src)

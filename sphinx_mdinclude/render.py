@@ -1,9 +1,11 @@
 import re
 import textwrap
 from functools import partial
+from html import escape, unescape
 from importlib import import_module
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
+import mistune
 from docutils.utils import column_width
 from mistune import Markdown
 from mistune.core import BaseRenderer, BlockState
@@ -197,13 +199,16 @@ class RestRenderer(BaseRenderer):
 
         :param text: text content for inline code.
         """
+        # Mistune 3.0 escaped code spans before passing them to the renderer.
+        if mistune.__version__.startswith("3.0."):
+            text = unescape(text)
         cannot_inline = "``" in text or text[0] in [" ", "`"] or text[-1] in [" ", "`"]
         if cannot_inline:
             # actually, docutils split spaces in literal
             return self._raw_html(
                 '<code class="docutils literal">'
                 '<span class="pre">{}</span>'
-                "</code>".format(text.replace("`", "&#96;"))
+                "</code>".format(escape(text).replace("`", "&#96;"))
             )
         else:
             return r"``{}``".format(text)
